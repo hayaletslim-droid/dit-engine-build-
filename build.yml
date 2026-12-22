@@ -1,0 +1,33 @@
+name: build-dit-engine
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone upstream
+        run: |
+          git clone --depth 1 --branch v3.0.0-alpha.9 --recurse-submodules --shallow-submodules https://github.com/xororz/local-dream.git src
+      - name: Apply patches
+        run: |
+          git -C src apply --verbose "$GITHUB_WORKSPACE/dit_engine.patch"
+          git -C src/app/src/main/cpp/3rdparty/stable-diffusion.cpp apply --verbose "$GITHUB_WORKSPACE/model_manager.patch"
+      - name: Build engine in toolchain container
+        run: |
+          docker run --rm --platform linux/amd64 -v "$PWD/src:/workspace" ghcr.io/snapdragon-toolchain/arm64-android:v0.8 bash -c '
+            set -e
+            git config --global --add safe.directory "*"
+            ls /opt /opt/hexagon
+            H=$(ls -d /opt/hexagon/*/ | sort -V | tail -1)
+            export HEXAGON_SDK_ROOT=${H%/}
+            export ANDROID_NDK_ROOT=$(ls -d /opt/android-ndk-* | sort -V | tail -1)
+            echo "SDK=$HEXAGON_SDK_ROOT NDK=$ANDROID_NDK_ROOT"
+            cd /workspace/app/src/main/cpp
+            bash dit/build.sh
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dit-engine
+          path: |
+            src/app/src/main/jniLibs/arm64-v8a/libdit_engine.so
+            src/app/src/main/assets/ditlibs/*.so
