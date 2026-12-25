@@ -22,10 +22,10 @@ jobs:
           p = "src/app/src/main/cpp/dit/DitEngine.cpp"
           s = open(p).read()
           a = "  if (params->backend && params->backend[0]) sd_params.backend = params->backend;"
-          add = '  const char *max_vram = std::getenv("DIT_MAX_VRAM");
-           if (max_vram && max_vram[0]) sd_params.max_vram = max_vram;
-                                     '
-                      assert a in s, "anchor not found"
+          add = """  const char *max_vram = std::getenv("DIT_MAX_VRAM");
+  if (max_vram && max_vram[0]) sd_params.max_vram = max_vram;
+"""
+          assert a in s, "anchor not found"
           if "DIT_MAX_VRAM" not in s:
               s = s.replace(a, add + a, 1)
               open(p, "w").write(s)
