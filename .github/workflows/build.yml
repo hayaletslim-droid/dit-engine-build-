@@ -21,19 +21,7 @@ jobs:
       - name: Fix v73 DMA stride fallback
         run: python3 "$GITHUB_WORKSPACE/fix_dma.py"
       - name: Add DIT_MAX_VRAM env budget
-        run: |
-          python3 - <<'EOF'
-          p = "src/app/src/main/cpp/dit/DitEngine.cpp"
-          s = open(p).read()
-          a = "  if (params->backend && params->backend[0]) sd_params.backend = params->backend;"
-          add = '  const char *max_vram = std::getenv("DIT_MAX_VRAM");\n'
-          add += '  if (max_vram && max_vram[0]) sd_params.max_vram = max_vram;\n'
-          assert a in s, "anchor not found"
-          if "DIT_MAX_VRAM" not in s:
-              s = s.replace(a, add + a, 1)
-              open(p, "w").write(s)
-          print("DIT_MAX_VRAM" in open(p).read())
-          EOF
+        run: python3 "$GITHUB_WORKSPACE/fix_vram.py"
       - name: Build engine in toolchain container
         run: |
           docker run --rm --platform linux/amd64 -v "$PWD/src:/workspace" ghcr.io/snapdragon-toolchain/arm64-android:v0.8 bash -c '
