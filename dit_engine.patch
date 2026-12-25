@@ -1,13 +1,19 @@
 diff --git a/app/src/main/cpp/dit/DitEngine.cpp b/app/src/main/cpp/dit/DitEngine.cpp
-index 1024b17..4ae8be9 100644
 --- a/app/src/main/cpp/dit/DitEngine.cpp
 +++ b/app/src/main/cpp/dit/DitEngine.cpp
-@@ -158,7 +158,7 @@ dit_ctx *engine_create(const dit_ctx_params *params) {
+@@ -151,12 +151,14 @@ dit_ctx *engine_create(const dit_ctx_params *params) {
+   sd_params.llm_path = params->llm_path;
+   sd_params.llm_vision_path = params->llm_vision_path;
+   sd_params.vae_path = params->vae_path;
+-  sd_params.n_threads = params->n_threads > 0 ? params->n_threads : 4;
++  sd_params.n_threads = params->n_threads > 0 ? params->n_threads : 6;
+   sd_params.flash_attn = params->flash_attn;
+   sd_params.diffusion_flash_attn = params->flash_attn;
+   sd_params.vae_conv_direct = params->vae_conv_direct;
    // Keep the upstream segment prefetch enabled: it overlaps loading/repacking
    // the next graph segment with HTP execution. Component-level residency is
    // controlled separately by params_backend=all=disk.
--  sd_params.disable_prefetch = false;
-+  sd_params.disable_prefetch = true;
+   sd_params.disable_prefetch = false;
++  const char *max_vram = std::getenv("DIT_MAX_VRAM");
++  if (max_vram && max_vram[0]) sd_params.max_vram = max_vram;
    if (params->backend && params->backend[0]) sd_params.backend = params->backend;
-   if (params->params_backend && params->params_backend[0])
-     sd_params.params_backend = params->params_backend;
