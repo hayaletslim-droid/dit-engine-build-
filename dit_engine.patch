@@ -247,18 +247,9 @@ index 1024b17..1b302de 100644
      return false;
    }
 diff --git a/app/src/main/cpp/include/DitEngine.h b/app/src/main/cpp/include/DitEngine.h
-index 60e6443..9ae30fe 100644
+index 60e6443..58452a5 100644
 --- a/app/src/main/cpp/include/DitEngine.h
 +++ b/app/src/main/cpp/include/DitEngine.h
-@@ -21,7 +21,7 @@
- extern "C" {
- #endif
- 
--#define DIT_ENGINE_ABI_VERSION 5
-+#define DIT_ENGINE_ABI_VERSION 6
- 
- // Name of the single symbol the core resolves after dlopen.
- #define DIT_ENGINE_ENTRY_SYMBOL "dit_engine_get_api"
 @@ -33,6 +33,9 @@ typedef enum {
    DIT_MODEL_FLUX2_KLEIN = 1,
    DIT_MODEL_QWEN_IMAGE_2_1 = 2,
